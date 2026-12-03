@@ -5,7 +5,7 @@ import time
 
 APPID = "3059520"             # appid of the F1 game (number in the Steam URL /app/<appid>/)
 BUCKET = "projet-cloud-avis-2026"
-MAX_AVIS = 100               # how many reviews per collection
+MAX_AVIS = 1000               # how many reviews per collection
 UPLOAD = False                # set to False on your laptop
 URL = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 LANGUES = ["english", "french"]
@@ -15,6 +15,7 @@ def convertir(r):
     return {
         "id": r["recommendationid"],
         "auteur": r["author"]["steamid"],
+        "langue": r["language"],
         "date": datetime.fromtimestamp(r["timestamp_created"], timezone.utc).strftime("%Y-%m-%d"),
         "note": 1 if r["voted_up"] else 0,
         "texte": r["review"],
@@ -76,17 +77,13 @@ def sauvegarder(avis):
     return nom
 
 
-#Don't need if we use envoyer_vers_s3
-def upload_vers_s3(nom_fichier):
-    s3 = boto3.client("s3")            # credentials come from the EC2 role
-    s3.upload_file(nom_fichier, BUCKET, f"raw/{nom_fichier}")
 
 
 if __name__ == "__main__":
-    avis = collecter()
-    print(f"{len(avis)} reviews collected")
-    nom = sauvegarder(avis)
-    print(f"saved locally: {nom}")
+    _avis = collecter()
+    print(f"{len(_avis)} reviews collected")
+    _nom = sauvegarder(_avis)
+    print(f"saved locally: {_nom}")
     if UPLOAD:
-        upload_vers_s3(nom)
-        print(f"uploaded to s3://{BUCKET}/raw/{nom}")
+        envoyer_vers_s3(_avis, _nom, BUCKET)
+        print(f"uploaded to s3://{BUCKET}/raw/{_nom}")
