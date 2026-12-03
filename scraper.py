@@ -6,7 +6,7 @@ import time
 APPID = "3059520"             # appid of the F1 game (number in the Steam URL /app/<appid>/)
 BUCKET = "projet-cloud-avis-2026"
 MAX_AVIS = 1000               # how many reviews per collection
-UPLOAD = False                # set to False on your laptop
+UPLOAD = True                # set to False on your laptop
 URL = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 LANGUES = ["english", "french"]
 
