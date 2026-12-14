@@ -92,12 +92,12 @@ def lambda_handler(event, context):
                 except (ValueError, TypeError, AttributeError) as e:
                     erreurs.append(f"avis illisible : {e}")
                     continue
-                if propre is None:
-                    ignores += 1
-                    continue
                 if propre["id"] not in state:
                     state[propre["id"]] = propre
                     nouveaux += 1
+                elif propre is None:
+                    ignores += 1
+                    continue
 
             if nouveaux > 0:
                 ecrire_json(bucket, STATE_KEY, state)
